@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 4 - Database Implementation
+ * Assignment: SDC320 Course Project, Final Submission
  *
  * All SQLite work for Lane Ledger lives in this class. It opens (or
  * creates) the database file, creates the Teams, Bowlers, and Scores

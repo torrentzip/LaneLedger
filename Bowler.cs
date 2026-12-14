@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 4 - Database Implementation
+ * Assignment: SDC320 Course Project, Final Submission
  *
  * Abstract base class for everyone in the league. It holds what all
  * bowlers have in common (name, starting average, team, and a list of

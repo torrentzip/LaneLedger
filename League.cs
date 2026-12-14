@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 4 - Database Implementation
+ * Assignment: SDC320 Course Project, Final Submission
  *
  * The top level object that holds all of the teams. League has Teams,
  * Teams have Bowlers, and Bowlers have Scores, so the whole object tree

@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 4 - Database Implementation
+ * Assignment: SDC320 Course Project, Final Submission
  *
  * Main application class for Lane Ledger, a bowling league score
  * tracker. It opens the SQLite database (LaneLedger.db), adds a little
@@ -15,7 +15,7 @@ public class Program
     public static void Main(string[] args)
     {
         Console.WriteLine("Lane Ledger: Bowling League Score Tracker");
-        Console.WriteLine("Torren Moore, SDC320L Course Project (Phase #2)");
+        Console.WriteLine("Created by Torren Moore");
 
         LeagueDatabase database = new LeagueDatabase("LaneLedger.db");
 

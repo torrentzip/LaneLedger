@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 4 - Database Implementation
+ * Assignment: SDC320 Course Project, Final Submission
  *
  * Represents someone who fills in when a regular bowler cannot play.
  * Derived from Bowler. The handicap is 80 percent of (BaseScore minus
