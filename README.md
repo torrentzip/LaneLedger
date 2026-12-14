@@ -1,9 +1,11 @@
 # Lane Ledger
 
-Bowling league score tracker. SDC320 Course Project, Phase #1 (class implementation).
+Bowling league score tracker. SDC320L Course Project, Phase #2 (database implementation).
 
 Author: Torren Moore
 
-Run: `date && dotnet run`
+Data is saved in a SQLite file (LaneLedger.db) that is created on the first run.
 
-Database code (SQLite) is not included yet. It is planned for Week 4.
+Setup: `dotnet add package System.Data.SQLite --version 1.0.116`
+
+Run: `date && dotnet run`

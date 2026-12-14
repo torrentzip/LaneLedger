@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 3 - Class Implementation
+ * Assignment: SDC320L Course Project, Part 4 - Database Implementation
  *
  * Represents a team in the league. A Team is composed of Bowlers, and
  * each Bowler is composed of Scores, so the team's totals come from the

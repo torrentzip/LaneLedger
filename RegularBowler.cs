@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 3 - Class Implementation
+ * Assignment: SDC320L Course Project, Part 4 - Database Implementation
  *
  * Represents a full member of a team. Derived from Bowler. The
  * handicap is 90 percent of (BaseScore minus the bowler's current

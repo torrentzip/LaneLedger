@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 3 - Class Implementation
+ * Assignment: SDC320L Course Project, Part 4 - Database Implementation
  *
  * Interface for any class that can produce a printable report for the
  * terminal window. An interface holds no data, so each class that

@@ -1,7 +1,7 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 3 - Class Implementation
+ * Assignment: SDC320L Course Project, Part 4 - Database Implementation
  *
  * Represents one game score for one bowler in one week. A Score
  * belongs to a Bowler (composition) and has no meaning on its own.

@@ -1,21 +1,27 @@
 /*******************************************************************
  * Name: Torren Moore
  * Date: 12/13/2026
- * Assignment: SDC320L Course Project, Part 3 - Class Implementation
+ * Assignment: SDC320L Course Project, Part 4 - Database Implementation
  *
  * Handles all terminal input and output so the other classes never use
  * the Console. It shows the menus, reads and checks what the user
  * types, and calls the League, Team, Bowler, and Score classes to do
- * the work. IDs for new records are made here for now; once the SQLite
- * database is added in Week 4, the database will hand them out.
+ * the work. Every add, change, or delete is made on the objects in
+ * memory and then saved through the LeagueDatabase, which also hands out
+ * the new IDs. If the database reports an error, the menu shows the
+ * message and keeps running.
 */
+using System.Data.SQLite;
+
 public class MenuManager
 {
     private readonly League m_league;
+    private readonly LeagueDatabase m_database;
 
-    public MenuManager(League league)
+    public MenuManager(League league, LeagueDatabase database)
     {
         m_league = league;
+        m_database = database;
     }
 
     // ------------------------------------------------------------
@@ -32,13 +38,21 @@ public class MenuManager
                 ShowMainMenu();
                 int choice = ReadInt("Choose an option: ", 0, 4);
 
-                switch (choice)
+                try
                 {
-                    case 1: ShowTeamMenu(); break;
-                    case 2: ShowBowlerMenu(); break;
-                    case 3: ShowScoreMenu(); break;
-                    case 4: ShowReportMenu(); break;
-                    case 0: running = false; break;
+                    switch (choice)
+                    {
+                        case 1: ShowTeamMenu(); break;
+                        case 2: ShowBowlerMenu(); break;
+                        case 3: ShowScoreMenu(); break;
+                        case 4: ShowReportMenu(); break;
+                        case 0: running = false; break;
+                    }
+                }
+                catch (SQLiteException ex)
+                {
+                    Console.WriteLine("\nDatabase error: " + ex.Message);
+                    Console.WriteLine("Returning to the main menu.");
                 }
             }
 
@@ -160,14 +174,27 @@ public class MenuManager
     private void AddTeam()
     {
         string name = ReadText("Team name: ");
+        Team team = new Team(0, name);
         try
         {
-            m_league.AddTeam(new Team(NextTeamId(), name));
-            Console.WriteLine("Added team " + name + ".");
+            m_league.AddTeam(team);
         }
         catch (InvalidOperationException ex)
         {
             Console.WriteLine("Could not add the team: " + ex.Message);
+            return;
+        }
+
+        try
+        {
+            m_database.AddTeam(team);
+            Console.WriteLine("Added team " + team.Name + ".");
+        }
+        catch (SQLiteException)
+        {
+            //The save failed, so take the team back out of memory too
+            m_league.RemoveTeam(team.TeamId);
+            throw;
         }
     }
 
@@ -206,6 +233,15 @@ public class MenuManager
 
         string oldName = team.Name;
         team.Name = newName;
+        try
+        {
+            m_database.UpdateTeam(team);
+        }
+        catch (SQLiteException)
+        {
+            team.Name = oldName;
+            throw;
+        }
         Console.WriteLine("Renamed " + oldName + " to " + team.Name + ".");
     }
 
@@ -226,6 +262,7 @@ public class MenuManager
             return;
         }
 
+        m_database.DeleteTeam(team.TeamId);
         m_league.RemoveTeam(team.TeamId);
         Console.WriteLine("Deleted team " + team.Name + ".");
     }
@@ -247,8 +284,17 @@ public class MenuManager
         int typeChoice = ReadInt("Bowler type (1 = Regular, 2 = Substitute): ", 1, 2);
         string type = typeChoice == 1 ? "Regular" : "Substitute";
 
-        Bowler bowler = CreateBowler(type, NextBowlerId(), name, average, team.TeamId);
+        Bowler bowler = CreateBowler(type, 0, name, average, team.TeamId);
         team.AddBowler(bowler);
+        try
+        {
+            m_database.AddBowler(bowler);
+        }
+        catch (SQLiteException)
+        {
+            team.RemoveBowler(bowler.BowlerId);
+            throw;
+        }
         Console.WriteLine(string.Format("Added {0} ({1}) to {2}.", bowler.Name, bowler.GetBowlerType(), team.Name));
     }
 
@@ -297,10 +343,12 @@ public class MenuManager
         {
             case 1:
                 bowler.Name = ReadText("New name: ");
+                m_database.UpdateBowler(bowler);
                 Console.WriteLine("Name changed to " + bowler.Name + ".");
                 break;
             case 2:
                 bowler.StartingAverage = ReadInt("New starting average (0-300): ", 0, 300);
+                m_database.UpdateBowler(bowler);
                 Console.WriteLine("Starting average changed to " + bowler.StartingAverage + ".");
                 break;
             case 3:
@@ -332,6 +380,7 @@ public class MenuManager
             oldTeam.RemoveBowler(bowler.BowlerId);
         }
         newTeam.AddBowler(bowler);
+        m_database.UpdateBowler(bowler);
         Console.WriteLine(string.Format("Moved {0} to {1}.", bowler.Name, newTeam.Name));
     }
 
@@ -362,6 +411,7 @@ public class MenuManager
 
         team.RemoveBowler(bowler.BowlerId);
         team.AddBowler(replacement);
+        m_database.UpdateBowler(replacement);
         Console.WriteLine(string.Format("{0} is now a {1} bowler.", replacement.Name, newType));
     }
 
@@ -379,6 +429,7 @@ public class MenuManager
             return;
         }
 
+        m_database.DeleteBowler(bowler.BowlerId);
         Team? team = m_league.FindTeam(bowler.TeamId);
         if (team != null)
         {
@@ -413,15 +464,26 @@ public class MenuManager
         int game = ReadInt("Game number (1-3): ", 1, 3);
         int pins = ReadInt("Pins (0-300): ", 0, 300);
 
+        Score score = new Score(bowler.BowlerId, week, game, pins);
         try
         {
-            Score score = new Score(NextScoreId(), bowler.BowlerId, week, game, pins);
             bowler.AddScore(score);
-            Console.WriteLine(string.Format("Saved for {0}: {1}", bowler.Name, score));
         }
         catch (InvalidOperationException ex)
         {
             Console.WriteLine("Could not add the score: " + ex.Message);
+            return;
+        }
+
+        try
+        {
+            m_database.AddScore(score);
+            Console.WriteLine(string.Format("Saved for {0}: {1}", bowler.Name, score));
+        }
+        catch (SQLiteException)
+        {
+            bowler.RemoveScore(score.ScoreId);
+            throw;
         }
     }
 
@@ -452,6 +514,7 @@ public class MenuManager
 
         int oldPins = score.Pins;
         score.Pins = ReadInt("New pins (0-300): ", 0, 300);
+        m_database.UpdateScore(score);
         Console.WriteLine(string.Format("Changed {0} from {1} to {2}.", score, oldPins, score.Pins));
     }
 
@@ -475,6 +538,7 @@ public class MenuManager
             return;
         }
 
+        m_database.DeleteScore(score.ScoreId);
         bowler.RemoveScore(score.ScoreId);
         Console.WriteLine("Score deleted.");
     }
@@ -604,22 +668,6 @@ public class MenuManager
             Console.WriteLine("No bowler with that ID.");
         }
         return bowler;
-    }
-
-    private int NextTeamId()
-    {
-        return m_league.Teams.Select(t => t.TeamId).DefaultIfEmpty(0).Max() + 1;
-    }
-
-    private int NextBowlerId()
-    {
-        return m_league.GetAllBowlers().Select(b => b.BowlerId).DefaultIfEmpty(0).Max() + 1;
-    }
-
-    private int NextScoreId()
-    {
-        return m_league.GetAllBowlers().SelectMany(b => b.Scores)
-            .Select(s => s.ScoreId).DefaultIfEmpty(0).Max() + 1;
     }
 
     //Keeps asking until the user types a whole number in the range
