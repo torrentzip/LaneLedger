@@ -1,6 +1,6 @@
 # Lane Ledger
 
-Bowling league score tracker. SDC320L Course Project, Phase #1 (class implementation).
+Bowling league score tracker. SDC320 Course Project, Phase #1 (class implementation).
 
 Author: Torren Moore
 
